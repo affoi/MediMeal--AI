@@ -1,0 +1,96 @@
+{
+  "medicines": [
+    {
+      "name": "Amoxicillin",
+      "generic_name": "Antibiotic",
+      "unsafe_foods": ["Milk", "Cheese", "Yogurt", "Calcium-fortified juice"],
+      "safe_foods": ["Water", "Rice", "Bread", "Vegetables (non-leafy)"],
+      "interaction_reason": "Calcium binds with the antibiotic in the digestive tract, preventing it from being absorbed into the bloodstream.",
+      "severity": "Caution",
+      "side_effects": ["Reduced drug effectiveness", "Stomach upset"],
+      "timing_recommendation": "Take at least 1 hour before or 2 hours after consuming dairy products.",
+      "safer_alternatives": ["Lactose-free milk (still use caution)", "Water-based hydration"],
+      "emergency_warning": "If infection symptoms worsen despite taking medicine, consult your doctor."
+    },
+    {
+      "name": "Metformin",
+      "generic_name": "Anti-Diabetic",
+      "unsafe_foods": ["Alcohol", "Excessive Caffeine", "Grapefruit"],
+      "safe_foods": ["Whole grains", "Lean protein", "Fiber-rich vegetables"],
+      "interaction_reason": "Alcohol can increase the risk of lactic acidosis, a rare but serious side effect of Metformin.",
+      "severity": "Dangerous",
+      "side_effects": ["Lactic acidosis", "Dizziness", "Extreme fatigue", "Muscle pain"],
+      "timing_recommendation": "Take with meals to reduce stomach upset. Avoid alcohol entirely.",
+      "safer_alternatives": ["Non-alcoholic beer (limited)", "Herbal tea", "Sparkling water"],
+      "emergency_warning": "Consult doctor immediately if you experience rapid breathing, severe drowsiness, or muscle pain after drinking alcohol while on Metformin."
+    },
+    {
+      "name": "Lisinopril",
+      "generic_name": "ACE Inhibitor (Blood Pressure)",
+      "unsafe_foods": ["Bananas", "Oranges", "Potassium-based salt substitutes", "Spinach"],
+      "safe_foods": ["Apples", "Berries", "Carrots", "Rice"],
+      "interaction_reason": "Lisinopril can increase potassium levels in the body. Consuming high-potassium foods can lead to hyperkalemia.",
+      "severity": "Caution",
+      "side_effects": ["Irregular heartbeat", "Palpitations", "Muscle weakness"],
+      "timing_recommendation": "Maintain a consistent diet; avoid sudden increases in potassium-rich foods.",
+      "safer_alternatives": ["Cranberry juice", "Low-potassium vegetables like cucumbers"],
+      "emergency_warning": "Seek medical help if you feel chest pain or irregular heart rhythm."
+    },
+    {
+      "name": "Levothyroxine",
+      "generic_name": "Thyroid Medicine",
+      "unsafe_foods": ["Soybean flour", "Walnuts", "Cottonseed meal", "Dietary fiber (excessive)"],
+      "safe_foods": ["Fruit", "Eggs", "Meat", "Potatoes"],
+      "interaction_reason": "Certain foods can decrease the absorption of thyroid hormone, making the dose less effective.",
+      "severity": "Caution",
+      "side_effects": ["Hypothyroidism symptoms", "Weight gain", "Fatigue"],
+      "timing_recommendation": "Take on an empty stomach, 30-60 minutes before breakfast.",
+      "safer_alternatives": ["Almond milk (in moderation)", "Low-fiber breakfast options"],
+      "emergency_warning": "Consult doctor if you feel unusually tired or cold."
+    },
+    {
+      "name": "Warfarin",
+      "generic_name": "Anticoagulant (Blood Thinner)",
+      "unsafe_foods": ["Kale", "Spinach", "Brussels sprouts", "Cranberry juice", "Green tea"],
+      "safe_foods": ["Corn", "Peas", "Potatoes", "Squash"],
+      "interaction_reason": "Vitamin K (found in leafy greens) helps blood clot, which directly opposes the action of Warfarin.",
+      "severity": "Dangerous",
+      "side_effects": ["Blood clots", "Increased risk of stroke if interaction occurs", "Uncontrolled bleeding"],
+      "timing_recommendation": "Keep Vitamin K intake consistent every day; do not make sudden dietary changes.",
+      "safer_alternatives": ["Root vegetables", "Iceberg lettuce (lower Vitamin K)"],
+      "emergency_warning": "Seek emergency care for any unusual bruising or bleeding."
+    },
+    {
+      "name": "Atorvastatin",
+      "generic_name": "Statin (Cholesterol/BP)",
+      "unsafe_foods": ["Grapefruit", "Grapefruit juice", "Seville oranges"],
+      "safe_foods": ["Apples", "Pears", "Grapes", "Bananas"],
+      "interaction_reason": "Grapefruit contains compounds that block an enzyme needed to break down the statin, leading to toxic levels in the blood.",
+      "severity": "Dangerous",
+      "side_effects": ["Muscle pain (rhabdomyolysis)", "Liver damage", "Kidney failure"],
+      "timing_recommendation": "Avoid grapefruit products entirely while on this medication.",
+      "safer_alternatives": ["Orange juice (sweet oranges)", "Apple juice"],
+      "emergency_warning": "Report any unexplained muscle pain, tenderness, or weakness to your doctor immediately."
+    }
+  ],
+  "health_conditions": {
+    "Diabetes": {
+      "focus": "Blood sugar stability",
+      "additional_warnings": "Avoid high-sugar foods even if they don't interact with medicine."
+    },
+    "Blood Pressure": {
+      "focus": "Sodium and Potassium balance",
+      "additional_warnings": "Monitor salt intake strictly."
+    },
+    "Kidney Disease": {
+      "focus": "Protein and Mineral filtration",
+      "severity_multiplier": 1.5,
+      "additional_warnings": "High risk of toxicity due to reduced clearance."
+    },
+    "Pregnancy": {
+      "focus": "Fetal safety",
+      "severity_multiplier": 2.0,
+      "additional_warnings": "Consult obstetrician before any dietary changes."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap');
+
+@theme {
+  --color-background: #fcf8fa;
+  --color-surface: #fcf8fa;
+  --color-surface-dim: #dcd9db;
+  --color-surface-bright: #fcf8fa;
+  --color-on-surface: #1b1b1d;
+  --color-primary: #0F172A;
+  --color-on-primary: #ffffff;
+  --color-secondary: #2563EB;
+  --color-on-secondary: #ffffff;
+  --color-error: #ba1a1a;
+  --color-warning: #f59e0b;
+  --color-success: #10b981;
+  
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Manrope", sans-serif;
+  
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-sans;
+  }
+  
+  h1, h2, h3 {
+    @apply font-display font-bold;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-surface-dim shadow-sm rounded-lg;
+  }
+  
+  .btn-primary {
+    @apply bg-primary text-on-primary px-6 py-3 rounded-md font-semibold transition-all hover:opacity-90 active:scale-95;
+  }
+  
+  .btn-secondary {
+    @apply border-2 border-secondary text-secondary px-6 py-3 rounded-md font-semibold transition-all hover:bg-secondary/5;
+  }
+}
