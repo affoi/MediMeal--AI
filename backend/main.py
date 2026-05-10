@@ -1,90 +1,65 @@
-import sys
-import os
-# Add the project root to sys.path to ensure 'backend' is found
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from backend.models.schemas import (
-    InteractionRequest, InteractionResponse, 
-    PrescriptionScanRequest, PrescriptionScanResponse,
-    VoiceQueryRequest, VoiceQueryResponse
-)
 from backend.services.interaction_service import InteractionService
 from backend.services.ai_service import AIService
 from backend.services.vision_service import VisionService
 from backend.services.voice_service import VoiceService
+from backend.models.schemas import *
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-app = FastAPI(title="MediMeal AI API", version="1.0.0")
+app = FastAPI(title="MediMeal AI API")
 
-# CORS for frontend integration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174"
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Initialize Services
 kb_path = os.path.join(os.path.dirname(__file__), "data", "knowledge_base.json")
+
 interaction_service = InteractionService(kb_path)
 ai_service = AIService()
 vision_service = VisionService()
 voice_service = VoiceService()
 
 @app.get("/")
-async def root():
-    return {"message": "MediMeal AI Backend is Running", "status": "Online"}
+def root():
+    return {"status": "Backend Running"}
 
-@app.post("/check-interaction", response_model=InteractionResponse)
+# ✅ MAIN INTERACTION
+@app.post("/check-interaction")
 async def check_interaction(request: InteractionRequest):
-    # 1. Get raw interaction data from KB
     result = interaction_service.check_interaction(
-        request.medicine_name, 
-        request.food_item, 
+        request.medicine_name,
+        request.food_item,
         request.health_condition
     )
-    
-    # 2. Enhance with AI Explanation if enabled
+
     if ai_service.enabled:
-        result['explanation'] = await ai_service.generate_explanation(result, request.language)
-        
+        result['explanation'] = await ai_service.generate_explanation(result)
+
     return result
 
-@app.post("/scan-prescription", response_model=PrescriptionScanResponse)
+# ✅ FIXED PRESCRIPTION API
+@app.post("/scan-prescription")
 async def scan_prescription(request: PrescriptionScanRequest):
     result = await vision_service.scan_prescription(request.image_b64)
+
+    # EXPECTED RETURN FIX
     return result
 
-@app.post("/parse-voice-query", response_model=VoiceQueryResponse)
+# ✅ VOICE PARSE
+@app.post("/parse-voice-query")
 async def parse_voice_query(request: VoiceQueryRequest):
     result = await voice_service.parse_query(request.audio_text)
-    result["original_query"] = request.audio_text
     return result
-
-@app.get("/multilingual-welcome/{language}")
-async def get_welcome(language: str):
-    message = voice_service.get_multilingual_welcome(language)
-    return {"welcome_message": message}
-
-# Serve Static Files (Production)
-dist_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist")
-if os.path.exists(dist_path):
-    app.mount("/assets", StaticFiles(directory=os.path.join(dist_path, "assets")), name="assets")
-
-    @app.get("/{full_path:path}")
-    async def serve_frontend(full_path: str):
-        # If the path looks like an API call, it will be handled by the route handlers above
-        # because those are registered first.
-        # Otherwise, serve index.html for SPA routing.
-        return FileResponse(os.path.join(dist_path, "index.html"))
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)

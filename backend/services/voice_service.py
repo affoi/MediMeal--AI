@@ -1,56 +1,75 @@
 import os
-import google.generativeai as genai
-from typing import Dict, Any, Optional
+import json
+import re
+from google import genai
 
 class VoiceService:
     def __init__(self):
         api_key = os.getenv("GOOGLE_API_KEY")
+
         if api_key:
-            genai.configure(api_key=api_key)
-            self.model = genai.GenerativeModel('gemini-1.5-flash')
+            self.client = genai.Client(api_key=api_key)
+            self.model_name = "gemini-1.5-flash"
             self.enabled = True
         else:
             self.enabled = False
 
-    async def parse_query(self, audio_text: str) -> Dict[str, Optional[str]]:
-        """
-        Parses a spoken query like 'Can I eat mango after taking Metformin?'
-        to extract medicine and food entities.
-        """
+    async def parse_query(self, text: str):
+        print("[AI] Parsing voice query:", text)
+
         if not self.enabled:
-            # Simple heuristic parsing for mock/demo
-            text = audio_text.lower()
-            # This is a very basic mock
-            return {
-                "medicine": "Metformin" if "metformin" in text else None,
-                "food": "Mango" if "mango" in text else None,
-                "original_query": audio_text
-            }
+            # fallback simple parsing
+            return self.simple_parse(text)
 
         prompt = f"""
-        Extract the medicine name and the food item from the following user query. 
-        Query: "{audio_text}"
-        
-        Return the result as a JSON object with keys: "medicine" and "food".
-        If an entity is not found, set its value to null.
+        Extract medicine name and food item from the sentence.
+
+        Sentence: "{text}"
+
+        Rules:
+        - Return ONLY JSON
+        - Keys: medicine, food
+        - If not found, return null
+
+        Example:
+        Input: I took warfarin and ate spinach
+        Output: {{"medicine": "warfarin", "food": "spinach"}}
         """
-        
+
         try:
-            response = self.model.generate_content(prompt)
-            # Basic cleanup of response text if it contains markdown
-            clean_json = response.text.replace('```json', '').replace('```', '').strip()
-            import json
-            return json.loads(clean_json)
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
+            output = response.text.strip()
+
+            print("AI RAW:", output)
+
+            match = re.search(r"\{.*\}", output, re.DOTALL)
+            clean = match.group(0) if match else output
+
+            return json.loads(clean)
+
         except Exception as e:
-            print(f"Voice Parsing Error: {e}")
-            return {"medicine": None, "food": None, "original_query": audio_text}
+            print("AI parse error:", e)
+            return self.simple_parse(text)
+
+    def simple_parse(self, text: str):
+        if not text:
+            return {"medicine": None, "food": None}
             
-    def get_multilingual_welcome(self, lang: str) -> str:
-        welcomes = {
-            "English": "Welcome to MediMeal AI. How can I help you today?",
-            "Hindi": "MediMeal AI में आपका स्वागत है। मैं आपकी कैसे मदद कर सकता हूँ?",
-            "Kannada": "MediMeal AI ಗೆ ಸುಸ್ವಾಗತ. ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?",
-            "Telugu": "MediMeal AIకి స్వాగతం. నేను మీకు ఎలా సహాయం చేయగలను?",
-            "Tamil": "MediMeal AI-க்கு உங்களை வரவேற்கிறோம். நான் உங்களுக்கு எப்படி உதவ முடியும்?"
+        text = text.lower()
+
+        medicines = ["warfarin", "amoxicillin", "paracetamol", "metformin", "pantoprazole", "cetirizine", "ibuprofen"]
+        foods = ["milk", "spinach", "grapefruit", "alcohol", "banana"]
+
+        med = next((m for m in medicines if m in text), None)
+        food = next((f for f in foods if f in text), None)
+
+        return {
+            "medicine": med,
+            "food": food
         }
-        return welcomes.get(lang, welcomes["English"])
+
+    def get_multilingual_welcome(self, language: str):
+        return "Welcome to MediMeal AI"

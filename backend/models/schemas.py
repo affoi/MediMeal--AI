@@ -20,6 +20,16 @@ class InteractionResponse(BaseModel):
     emergency_alert: Optional[str] = None
     health_condition_impact: Optional[str] = None
     disclaimer: str = "This is a preventive healthcare assistant and does not replace professional medical consultation."
+    summary: str = ""
+    confidence_score: int = 0
+    interaction_type: str = "No Significant Interaction"
+    why_this_matters: str = ""
+    quick_actions: List[str] = []
+    dynamic_emergency_message: Optional[str] = None
+    safety_score_meaning: Dict[str, str] = {}
+    timing_visual: str = ""
+    personalization_note: str = "Risk may vary based on age, dosage, and medical history."
+    source_hint: str = "Based on clinical pharmacology guidelines and standard drug-food interaction data."
 
 class PrescriptionScanRequest(BaseModel):
     image_b64: str  # Base64 encoded image or URL
