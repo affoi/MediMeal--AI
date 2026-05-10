@@ -1,7 +1,7 @@
 """MediMeal AI FastAPI application.
 
 API routes live under `/api`. In production, the React SPA is served from
-`backend/static/` on the same host (single origin).
+`frontend/dist/` on the same host (single origin).
 """
 
 from pathlib import Path
@@ -26,7 +26,9 @@ from backend.models.schemas import (
     VoiceQueryRequest,
 )
 
-STATIC_DIR = Path(__file__).resolve().parent / "static"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+FRONTEND_DIST_DIR = PROJECT_ROOT / "frontend" / "dist"
+LEGACY_STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 def _cors_allow_origins() -> list[str]:
@@ -112,14 +114,18 @@ def create_app() -> FastAPI:
 
     app.include_router(api_router)
 
-    # Serve production React build from backend/static after `npm run build`
-    static_ready = STATIC_DIR.is_dir() and any(STATIC_DIR.iterdir())
+    # Prefer `frontend/dist` for single-URL Cloud Run deploys.
+    # Keep legacy fallback to `backend/static` so older local setups still work.
+    static_dir = FRONTEND_DIST_DIR
+    if not (static_dir.is_dir() and any(static_dir.iterdir())):
+        static_dir = LEGACY_STATIC_DIR
+    static_ready = static_dir.is_dir() and any(static_dir.iterdir())
 
     if static_ready:
 
         app.mount(
             "/",
-            StaticFiles(directory=str(STATIC_DIR), html=True),
+            StaticFiles(directory=str(static_dir), html=True),
             name="spa",
         )
     else:
@@ -128,7 +134,7 @@ def create_app() -> FastAPI:
         def dev_root():
             return {
                 "status": "API only — SPA not built",
-                "hint": "Run frontend build (outputs to backend/static) or use npm run dev with Vite.",
+                "hint": "Run `npm run build` in `frontend` so `frontend/dist` exists, then restart backend.",
                 "health": "/api/health",
             }
 

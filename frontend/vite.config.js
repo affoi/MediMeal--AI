@@ -7,8 +7,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
-// Production / App Engine single-URL: build outputs to backend/static/
-const outDir = resolve(__dirname, "../backend/static");
+// Production single-URL deploy: backend serves frontend/dist
+const outDir = resolve(__dirname, "dist");
 
 // https://vite.dev/config/
 export default defineConfig({

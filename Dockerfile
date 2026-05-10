@@ -1,9 +1,8 @@
-# MediMeal-AI — single container: FastAPI serves API + SPA from backend/static
+# MediMeal-AI — single container: FastAPI serves API + SPA from frontend/dist
 # Compatible with Cloud Run and App Engine Flexible (custom runtime)
 
 FROM node:20-slim AS frontend-builder
 WORKDIR /app
-RUN mkdir -p /app/backend/static
 COPY frontend/package*.json ./frontend/
 WORKDIR /app/frontend
 RUN npm ci
@@ -21,7 +20,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
 
 COPY backend/ ./backend/
-COPY --from=frontend-builder /app/backend/static ./backend/static
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 ENV PORT=8080
 ENV ENV=production
