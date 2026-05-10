@@ -33,6 +33,7 @@ class InteractionResponse(BaseModel):
 
 class PrescriptionScanRequest(BaseModel):
     image_b64: str  # Base64 encoded image or URL
+    mime_type: Optional[str] = None  # e.g. image/png — improves OCR when set
 
 class PrescriptionScanResponse(BaseModel):
     extracted_medicines: List[str]

@@ -1,32 +1,59 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
-/* ✅ ALWAYS KEEP @import AT TOP */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap");
+@import "tailwindcss";
 
-/* Base styling */
-body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Inter', sans-serif;
-  background-color: #f5f7fa;
-  color: #222;
+@theme {
+  --color-background: #fcf8fa;
+  --color-surface: #fcf8fa;
+  --color-surface-dim: #dcd9db;
+  --color-surface-bright: #fcf8fa;
+  --color-surface-container: #f1f5f9;
+  --color-surface-container-low: #f8fafc;
+  --color-on-surface: #1b1b1d;
+  --color-on-surface-variant: #64748b;
+  --color-primary: #0f172a;
+  --color-on-primary: #ffffff;
+  --color-secondary: #2563eb;
+  --color-on-secondary: #ffffff;
+  --color-error: #ba1a1a;
+  --color-warning: #f59e0b;
+  --color-success: #10b981;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Manrope", sans-serif;
+
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
-/* Optional: better input + button styling */
-input {
-  padding: 8px;
-  width: 250px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold;
+  }
 }
 
-button {
-  padding: 8px 12px;
-  border: none;
-  background-color: black;
-  color: white;
-  border-radius: 6px;
-  cursor: pointer;
-}
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-surface-dim shadow-sm rounded-lg;
+  }
 
-button:hover {
-  opacity: 0.85;
+  .btn-primary {
+    @apply bg-primary text-on-primary px-6 py-3 rounded-md font-semibold transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply border-2 border-secondary text-secondary px-6 py-3 rounded-md font-semibold transition-all hover:bg-secondary/5;
+  }
+
+  .input-field-icon {
+    @apply w-full pl-10 pr-4 py-3 bg-surface-container rounded-md border border-transparent focus:ring-2 focus:ring-secondary focus:border-transparent outline-none text-on-surface placeholder:text-on-surface-variant;
+  }
 }

@@ -1,16 +1,21 @@
 import os
 from typing import Dict, Any
-from google import genai
+try:
+    from google import genai
+except Exception:
+    genai = None
 
 class AIService:
     def __init__(self):
         api_key = os.getenv("GOOGLE_API_KEY")
 
-        if api_key:
+        if api_key and genai is not None:
             self.client = genai.Client(api_key=api_key)
             self.model_name = "gemini-1.5-flash"
             self.enabled = True
         else:
+            if api_key and genai is None:
+                print("[MediMeal AI] google-genai package not installed, using fallback explanation")
             self.enabled = False
 
     async def generate_explanation(self, data: Dict[str, Any], language: str = "English") -> str:

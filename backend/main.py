@@ -17,8 +17,10 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://localhost:5174",
+        "http://localhost:5175",
         "http://127.0.0.1:5173",
-        "http://127.0.0.1:5174"
+        "http://127.0.0.1:5174",
+        "http://127.0.0.1:5175",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -53,7 +55,10 @@ async def check_interaction(request: InteractionRequest):
 # ✅ FIXED PRESCRIPTION API
 @app.post("/scan-prescription")
 async def scan_prescription(request: PrescriptionScanRequest):
-    result = await vision_service.scan_prescription(request.image_b64)
+    result = await vision_service.scan_prescription(
+        request.image_b64,
+        mime_type=request.mime_type,
+    )
 
     # EXPECTED RETURN FIX
     return result
