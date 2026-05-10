@@ -1,0 +1,29 @@
+# Google App Engine — Flexible environment (custom Docker image)
+# Deploy: gcloud app deploy app.yaml
+#
+# Build context is the project root (directory containing this file and Dockerfile).
+
+runtime: custom
+env: flex
+
+service: default
+
+# Single instance minimum for cold-start tradeoff; scale as needed.
+automatic_scaling:
+  min_num_instances: 1
+  max_num_instances: 5
+  cool_down_period_sec: 120
+
+resources:
+  cpu: 2
+  memory_gb: 2
+  disk_size_gb: 10
+
+# Map App Engine PORT to the container (Dockerfile uses $PORT).
+env_variables:
+  ENV: production
+  # Optional: comma-separated browser origins if not same-origin
+  # CORS_ORIGINS: "https://your-project.uc.r.appspot.com"
+
+# Set secrets in Cloud Console or use Secret Manager + env flex:
+# https://cloud.google.com/appengine/docs/flexible/reference/app-yaml

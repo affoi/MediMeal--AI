@@ -1,10 +1,15 @@
+# Docker build context (project root)
+
 .venv
-__pycache__
-node_modules
-frontend/node_modules
+venv
 .git
-.env
-.pytest_cache
+.idea
+**/node_modules
+frontend/node_modules
+**/__pycache__
 *.pyc
-Dockerfile
-frontend/dist
+.pytest_cache
+.env
+tests
+backend/static/*
+!backend/static/.gitkeep

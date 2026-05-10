@@ -1,33 +1,39 @@
-# --- Stage 1: Build Frontend ---
+# MediMeal-AI — single container: FastAPI serves API + SPA from backend/static
+# Compatible with Cloud Run and App Engine Flexible (custom runtime)
+
 FROM node:20-slim AS frontend-builder
+WORKDIR /app
+RUN mkdir -p /app/backend/static
+COPY frontend/package*.json ./frontend/
 WORKDIR /app/frontend
-COPY frontend/package*.json ./
-RUN npm install
+RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# --- Stage 2: Build Backend ---
 FROM python:3.11-slim
 WORKDIR /app
 
-# Install system dependencies if any (e.g. for OCR)
 RUN apt-get update && apt-get install -y \
-    build-essential \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
 
-# Copy backend code
 COPY backend/ ./backend/
+COPY --from=frontend-builder /app/backend/static ./backend/static
 
-# Copy built frontend from Stage 1
-COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
-
-# Expose port (Cloud Run uses PORT env var)
 ENV PORT=8080
+ENV ENV=production
+
 EXPOSE 8080
 
-# Run the application using gunicorn with uvicorn workers for production
-CMD gunicorn backend.main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT
+SHELL ["/bin/sh", "-c"]
+CMD exec gunicorn backend.main:app \
+    --workers "${WORKERS:-2}" \
+    --worker-class uvicorn.workers.UvicornWorker \
+    --bind "0.0.0.0:${PORT:-8080}" \
+    --timeout "${GUNICORN_TIMEOUT:-120}" \
+    --graceful-timeout "${GUNICORN_GRACEFUL_TIMEOUT:-30}" \
+    --access-logfile - \
+    --error-logfile -

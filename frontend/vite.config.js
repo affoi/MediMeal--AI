@@ -1,22 +1,33 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+
+// Production / App Engine single-URL: build outputs to backend/static/
+const outDir = resolve(__dirname, "../backend/static");
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
+  plugins: [react(), tailwindcss()],
+  // Single-origin deploy — assets load from /
+  base: "/",
+  build: {
+    outDir,
+    emptyOutDir: true,
+    sourcemap: false,
+    assetsDir: "assets",
+  },
   server: {
     proxy: {
-      '/api': {
-        // Use IPv4 loopback — on Windows `localhost` can resolve to ::1 while
-        // uvicorn binds 127.0.0.1, causing flaky or hanging proxy connections.
-        target: 'http://127.0.0.1:8000',
+      // Forward /api unchanged — FastAPI serves these under /api
+      "/api": {
+        target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      }
-    }
-  }
-})
+      },
+    },
+  },
+});

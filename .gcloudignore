@@ -1,0 +1,11 @@
+# Keep Docker build context small for gcloud app deploy
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+frontend/node_modules
+tests
+.env
+*.md
